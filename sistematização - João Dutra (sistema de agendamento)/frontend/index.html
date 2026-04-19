@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>HealthClinic Scheduler</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-2xl mx-auto bg-white p-6 rounded-lg shadow-md">
+        <h1 class="text-2xl font-bold text-blue-600 mb-6 text-center">HealthClinic Scheduler</h1>
+        
+        <!-- Formulário de Agendamento -->
+        <div class="space-y-4 border-b pb-6">
+            <h2 class="font-bold">Novo Agendamento</h2>
+            <input id="nome" type="text" placeholder="Nome" class="w-full border p-2 rounded">
+            <input id="cpf" type="text" placeholder="CPF (só números)" class="w-full border p-2 rounded">
+            <select id="especialidade" class="w-full border p-2 rounded">
+                <option value="Clínica Geral">Clínica Geral</option>
+                <option value="Nutrição">Nutrição</option>
+            </select>
+            <input id="data" type="date" class="w-full border p-2 rounded">
+            <button onclick="agendar()" class="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700">Agendar Agora</button>
+        </div>
+
+        <!-- Consulta -->
+        <div class="mt-8">
+            <h2 class="font-bold mb-4">Consultar/Cancelar</h2>
+            <div class="flex gap-2">
+                <input id="buscaCpf" type="text" placeholder="Digite seu CPF" class="flex-1 border p-2 rounded">
+                <button onclick="buscar()" class="bg-gray-800 text-white px-4 py-2 rounded">Buscar</button>
+            </div>
+            <div id="resultado" class="mt-4 space-y-2"></div>
+        </div>
+    </div>
+
+    <script>
+        async function agendar() {
+            const dados = {
+                nome: document.getElementById('nome').value,
+                cpf: document.getElementById('cpf').value,
+                especialidade: document.getElementById('especialidade').value,
+                data: document.getElementById('data').value
+            };
+            await fetch('http://localhost:3001/agendar', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(dados)
+            });
+            alert("Agendado!");
+        }
+
+        async function buscar() {
+            const cpf = document.getElementById('buscaCpf').value;
+            const res = await fetch(`http://localhost:3001/consultar/${cpf}`);
+            const lista = await res.json();
+            const div = document.getElementById('resultado');
+            div.innerHTML = lista.map(a => `
+                <div class="border p-3 flex justify-between bg-gray-50">
+                    <span>${a.data} - ${a.especialidade}</span>
+                    <button onclick="cancelar('${a.id}')" class="text-red-600">Cancelar</button>
+                </div>
+            `).join('');
+        }
+
+        async function cancelar(id) {
+            await fetch(`http://localhost:3001/cancelar/${id}`, { method: 'DELETE' });
+            buscar();
+        }
+    </script>
+</body>
+</html>
